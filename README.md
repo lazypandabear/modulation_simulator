@@ -1,97 +1,114 @@
-# Modulator Simulator
+# PUP Modulation Simulator
 
-This project is a digital modulation simulation application built using Python and Flask. It simulates various digital modulation schemes (QAM, PSK, FSK, ASK, CSS) and displays key performance metrics and plots such as:
+An interactive teaching tool for analog and digital modulation, built with
+Python (Flask, NumPy, SciPy) and Chart.js. Every waveform is computed from the
+modulation equations, and every error rate is measured by sending random data
+through a simulated transmitter, AWGN channel and receiver, then compared with
+the textbook formula.
 
-- **Time Domain Signal:**  Visualizes the waveform of the modulated signal over time.
-- **Frequency Spectrum:** Shows the power spectral density (PSD) of the signal, calculated using Welch's method.
-- **BER vs. SNR:**  Illustrates the relationship between Bit Error Rate (BER) and Signal-to-Noise Ratio (SNR) for the selected modulation scheme.
-- **SNR vs. Throughput:**  Demonstrates how the effective data throughput changes with varying SNR levels.
-- **Constellation Map:**  Displays the constellation diagram, showing the possible symbol locations in the complex plane. Input symbols are highlighted.
-- **Noise Tolerance Map:**  Visualizes the noise tolerance boundaries around each constellation point, indicating the region where noise can be added without causing symbol errors.
-- **Calculated Values:** Displays key metrics like SNR requirement, bandwidth, bits per symbol, baud rate, and effective throughput.
-- **Standard Values:** Compares the calculated values with standard values for the selected modulation scheme and order.
+Created by Engr. Dennis A. Garcia.
 
-## Features
+## What students can explore
 
-- **Multiple Modulation Types:** Supports QAM, PSK, FSK, ASK, and CSS modulation schemes.
-- **Configurable Modulation Order:** Allows selection of various modulation orders (e.g., 2, 4, 8, 16, ..., 65536).
-- **SNR and Data Rate Control:** Users can specify the desired SNR and target data rate.
-- **Custom Bit Stream Input:**  Users can input a custom bit stream to simulate.
-- **Auto-Compute Option:** Automatically recalculates and updates the results when input parameters change.
-- **Interactive Charts:** Utilizes Chart.js to provide dynamic and informative visualizations.
-- **BER Calculation:** Computes the Bit Error Rate (BER) based on the selected modulation type and SNR.
-- **Constellation and Noise Visualization:** Provides clear constellation diagrams and noise tolerance boundaries.
-- **Frequency Spectrum Analysis:** Uses Welch's method for accurate power spectral density estimation.
-- **Standard Value Comparison:** Shows standard values for comparison with calculated values.
+### Digital modulation (ASK, PSK, QAM, FSK, CSS/LoRa)
 
-## Requirements
+| View | What it shows |
+| --- | --- |
+| Bits → symbols table | Gray-coded mapping of the entered bit stream to constellation points, tones or chirp shifts |
+| Baseband I(t), Q(t) | The two message signals before the carrier, with rectangular or root-raised-cosine pulses |
+| Modulated carrier s(t) | `s(t) = I(t)cos(2πfc t) − Q(t)sin(2πfc t)` (continuous-phase for FSK), clean and with channel noise |
+| Power spectrum | Welch PSD, measured 99 % bandwidth and the formula bandwidth ((1 + α)Rs, Carson-style for FSK, 2^SF·Rs for CSS) |
+| Constellation | Matched-filter samples at the chosen Eb/N0, decision boundaries, symbol errors and bit labels |
+| Detector view (FSK, CSS) | Correlator outputs / dechirped FFT, because orthogonal schemes have no I/Q constellation |
+| Eye diagram | Matched-filter output: ISI-free with RRC at both ends, closing as noise rises |
+| BER vs Eb/N0 | Exact or standard textbook curve plus Monte Carlo points and the current operating point |
+| Throughput vs Eb/N0 | Frame goodput `Rb·(1 − BER)^12000` against the Shannon capacity of the occupied bandwidth |
+| Reference values | Eb/N0 needed for BER 10⁻³ and 10⁻⁶, the Shannon limit for the spectral efficiency, and the gap |
 
-- Python 3.x
-- [Flask](https://flask.palletsprojects.com/)
-- [NumPy](https://numpy.org/)
-- [SciPy](https://www.scipy.org/)
-- Chart.js (included via CDN in the HTML template)
+Controls: modulation order (or LoRa spreading factor), bit rate, Eb/N0,
+pulse shape and roll-off α, carrier-to-symbol-rate ratio, FSK tone spacing h,
+and the data stream.
 
-Install the Python dependencies using pip:
+### Analog modulation (AM, DSB-SC, SSB, FM, PM)
+
+* Message: sine, two tones, band-limited square or triangle wave.
+* Controls: message and carrier frequency, AM index μ (including
+  overmodulation), FM peak deviation Δf, PM phase deviation β, receiver phase
+  error for coherent detection, and channel noise at a reference SNR
+  γ = Sᵢ/(N₀W).
+* Views: message, modulated signal with its envelope, amplitude spectrum with
+  theoretical line amplitudes (sidebands at fc ± fm, Bessel |Jₙ(β)| for FM/PM)
+  and the transmission/Carson bandwidth, and the demodulator output
+  (envelope detector, coherent detector, frequency discriminator, phase
+  detector) next to the original message.
+* Metrics: bandwidth, sample rate against the Nyquist rate, AM power
+  efficiency and envelope distortion, β and the share of power inside Carson's
+  bandwidth, measured output SNR against the textbook value, and the FM
+  threshold warning.
+
+## Models and formulas
+
+* Constellations are normalised to Es = 1 and Gray-coded. ASK uses unipolar
+  levels 0, d, …, (M − 1)d (on-off keying for M = 2). QAM is square for even
+  log₂M and rectangular (2^⌈k/2⌉ × 2^⌊k/2⌋) for odd log₂M.
+* Theory (`ber.py`): exact M-PSK SER (Craig's integral), exact
+  rectangular-QAM and unipolar-ASK SER, exact non-coherent orthogonal SER for
+  FSK and CSS (numerical integral); BER = SER/log₂M for Gray-coded linear
+  schemes (exact for BPSK/QPSK) and BER = SER·(M/2)/(M − 1) for orthogonal
+  schemes.
+* FSK: continuous-phase, tone spacing h·Rs, non-coherent correlator receiver.
+  The theory curve assumes h = 1, 2, …; for other values the simulated points
+  show the real loss.
+* CSS: LoRa-style cyclic-shifted up-chirps over B = 2^SF·Rs, dechirp + FFT
+  receiver. Es/N0 = SNR·2^SF, which is why LoRa works below the noise floor.
+* The Monte Carlo points on the BER chart are pre-computed by
+  `tools/precompute_ber.py` into `data/ber_monte_carlo.json` (200 000 bits per
+  point for linear schemes), so the small web server does not simulate them on
+  every request. The operating-point BER is simulated live.
+
+## Project files
+
+| File | Purpose |
+| --- | --- |
+| `sims.py` | Flask app: page at `/`, JSON APIs at `/api/digital` and `/api/analog` |
+| `digital.py` | Digital transmitter, channel and receiver simulation |
+| `analog.py` | Analog modulators, receivers, spectra and metrics |
+| `modulation.py` | Constellations, Gray mapping, detectors, decision boundaries |
+| `ber.py` | Theoretical error-rate formulas and the Shannon limit |
+| `templates/index.html` | User interface (Bootstrap + Chart.js) |
+| `tests/test_physics.py` | Checks against textbook results |
+| `tools/precompute_ber.py` | Regenerates `data/ber_monte_carlo.json` |
+
+## Running
 
 ```bash
-pip install flask numpy scipy
+pip install -r requirements.txt
+python sims.py            # http://localhost:5000
+```
 
+With Docker:
 
-Project Files
-sims.py: The main Flask application. It handles user input, performs the modulation simulations, calculates metrics, and serves the results and charts to the web page.
-modulation.py: Contains functions related to modulation, including mapping bit strings to constellation points.
-ber.py: Contains functions for calculating the Bit Error Rate (BER) for different modulation schemes.
-templates/index.html: The HTML template that defines the user interface, including the input form and the Chart.js-based charts for visualizing the simulation data.
-Running the Application
-Open a terminal and navigate to the project directory.
+```bash
+docker build -t modulation-simulator .
+docker run -p 5000:5000 modulation-simulator
+```
 
-Run the Flask application with:
+## Tests
 
- bash 
-python sims.py
-Open your web browser and go to http://localhost:5000.
+```bash
+pip install pytest
+python -m pytest -q
+```
 
-How to Use
-Input Section
-Type of Digital Modulation: Choose between QAM, PSK, FSK, ASK, or CSS using the radio buttons. The label and buttons are aligned to the left.
-Modulation Order (2^x): Select the modulation order (e.g., 2, 4, 8, etc.). The number of bits per symbol is determined by the logarithm base 2 of the modulation order.
-SNR (dB): Enter the signal-to-noise ratio in dB.
-Target Data Rate (Mbps): Input the desired throughput in Mbps.
-Sample Data Stream (bits): Provide a bit stream (a string of 0s and 1s). The length must be a multiple of the number of bits per symbol (determined by the modulation order).
-Auto Compute: Check this option to enable automatic computation when inputs change.
-Click Run Simulation to start the simulation.
-Result Section
-This section displays:
+The tests check, among other things: Gray neighbours differ by one bit; RRC
+matched filtering is ISI-free; simulated BER matches theory for BPSK, QPSK,
+8-PSK, 16/32/64-QAM, 2/4-ASK, 2/4-FSK and CSS; AM sidebands sit at fc ± fm with
+amplitude μAc/2; FM line amplitudes equal |Jₙ(β)| (including the carrier null at
+β = 2.405); Carson's bandwidth holds more than 98 % of FM power; demodulators
+recover the message; and measured output SNR is within 2 dB of the textbook
+value for DSB, AM and FM.
 
-Calculated Value: Simulation parameters such as SNR requirement, bandwidth, bits per symbol, baud rate, and effective throughput.
-Standard Value: Standard values for the selected modulation scheme and order, allowing for comparison.
-Chart Section
-The charts are divided as follows:
+## License
 
-2×2 Grid:
-Time Domain Signal: Plot of the generated time-domain waveform.
-Frequency Spectrum: The power spectral density (in dB/Hz) estimated using Welch’s method.
-BER vs. SNR: A plot showing the relationship between SNR and Bit Error Rate.
-SNR vs. Throughput: A line chart showing how throughput varies with SNR.
-Full-width Charts:
-Constellation Map: Displays all possible constellation points along with the actual input symbols (highlighted). Cross lines indicate the in-phase and quadrature axes.
-Noise Tolerance Map: Displays circles (tolerance boundaries) around each constellation point to indicate possible noise tolerance.
-Customization
-Simulation Logic: Modify the simulation formulas or parameters in sims.py, modulation.py, and ber.py as needed.
-Chart Appearance: Adjust the Chart.js configuration in templates/index.html to customize chart appearance, axis limits, or other settings.
-Noise Tolerance and Constellation Mapping: Further refine the noise tolerance and constellation mapping logic to suit your simulation requirements.
-Troubleshooting
-Charts Not Displaying:
-Open your browser’s developer console to check for any errors.
-Ensure that the backend is providing non-empty data arrays for each chart.
-Input Issues:
-Verify that the sample data stream meets the requirement (length must be a multiple of bits per symbol).
-FFT/PSD Problems:
-Ensure that enough time-domain samples are generated for the FFT used in Welch’s method.
-License
-GNU GENERAL PUBLIC LICENSE Version 3
-
-This project is provided "as is" without any warranty.
-
-Created by Engr. Dennis A. Garcia
+GNU GENERAL PUBLIC LICENSE Version 3. This project is provided "as is" without
+any warranty.

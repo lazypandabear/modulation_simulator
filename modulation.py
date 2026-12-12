@@ -1,87 +1,167 @@
+"""
+Constellations, Gray mapping and hard-decision detectors for linear digital
+modulation (ASK, PSK, QAM).
+
+Conventions used across the simulator
+-------------------------------------
+* Every constellation is normalised to unit average symbol energy (Es = 1),
+  so Es/N0 is simply 1/N0 at complex baseband.
+* Symbols are integers m = 0 .. M-1 whose binary form (MSB first) is the bit
+  group taken from the input stream.
+* Gray coding is used on every axis / around the PSK circle, so neighbouring
+  points differ in exactly one bit. That is what makes BER ~= SER / log2(M).
+"""
 import math
 
-def get_symbol_coord(mod_type, symbol_bits):
-    """
-    Computes the (x, y) coordinate for a given symbol's bit string based on the modulation type.
-    
-    Parameters:
-        mod_type (str): The modulation type. Supported types: 'ASK', 'FSK', 'PSK', 'QAM', 'CSS'.
-        symbol_bits (str): A string of bits representing the symbol (e.g., "1010").
-    
-    Returns:
-        tuple: (x, y) coordinate corresponding to the symbol.
-    
-    Mapping Details:
-      - ASK: Maps the integer value of the bits linearly to an amplitude in [-1, 1] (real axis).
-      - FSK: Maps the integer value to a phase angle on a circle.
-      - PSK: Maps the bit string to a phase angle (for BPSK, QPSK, etc.).
-      - QAM: Splits the bits into two halves for the I and Q components.
-      - CSS (Chirp Spread Spectrum as used in LoRaWAN): 
-             Typically uses a spreading factor (SF) where M = 2^(SF). Here, we map the symbol 
-             to a phase on a circle.
-    """
-    mod_type = mod_type.upper()
-    bits_len = len(symbol_bits)
-    
-    if mod_type == "QAM":
-        # For QAM, if more than one bit is available, split the bits equally for I and Q.
-        if bits_len >= 2:
-            half = bits_len // 2 # Split the bits into two halves
-            I_bits = symbol_bits[:half] # First half for I
-            Q_bits = symbol_bits[half:] # Second half for Q
-            I_val = int(I_bits, 2)  # Convert bits to integer
-            Q_val = int(Q_bits, 2) if Q_bits else 0 # Convert bits to integer
-            I_max = (2**len(I_bits) - 1) if len(I_bits) > 0 else 1 # Max value for normalization
-            Q_max = (2**len(Q_bits) - 1) if len(Q_bits) > 0 else 1 # Max value for normalization
-            # Map to [-1, 1]
-            I_amp = 2 * I_val / I_max - 1 if I_max != 0 else 0  # Normalize to [-1, 1]
-            Q_amp = 2 * Q_val / Q_max - 1 if Q_max != 0 else 0   # Normalize to [-1, 1]
-            # Return (I, Q) with Q inverted to match common convention
-            return (I_amp, -Q_amp)
-        else:
-            # If only one bit, simply use +/-1.
-            return (1, 0) if symbol_bits == "1" else (-1, 0)
-    
-    elif mod_type == "PSK":
-        # For PSK, convert the bit string to an integer and map it to a phase.
-        phase = int(symbol_bits, 2) / (2 ** bits_len) * 2 * math.pi
-        return (math.cos(phase), math.sin(phase))
-    
-    elif mod_type == "FSK":
-        # For FSK, treat the bit string as an integer index and map it on a circle.
-        #FSK doesn't inherently encode information in phase (or angle) like PSK. 
-        # In FSK, data is represented by different frequencies. #
-        # However, for visualization purposes, it's common to map FSK symbols onto a circle, 
-        # assigning each frequency an angle so they appear as distinct points. 
-        # This mapping is a convenient representation rather than an intrinsic part of FSK modulation.
-        # Assume M = 2^(bits_len) for simplicity.
-        M = 2 ** bits_len
-        index = int(symbol_bits, 2)
-        angle = 2 * math.pi * index / M
-        return (math.cos(angle), math.sin(angle))
-    
-    elif mod_type == "ASK":
-        # For ASK, map the integer value linearly to an amplitude on the real axis.
-        val = int(symbol_bits, 2)
-        max_val = (2 ** bits_len - 1) if bits_len > 0 else 1
-        amplitude = 2 * val / max_val - 1  # Maps to [-1, 1]
-        return (amplitude, 0)
-    
-    elif mod_type == "CSS":
-        # For CSS (LoRaWAN style), the spreading factor SF is typically the number of bits.
-        # With M = 2^(SF), map the symbol to a phase on a unit circle.
-        M = 2 ** bits_len
-        phase = 2 * math.pi * int(symbol_bits, 2) / M
-        return (math.cos(phase), math.sin(phase))
-    
-    else:
-        # Unknown modulation type.
-        return (0, 0)
+import numpy as np
 
-if __name__ == "__main__":
-    # Example usage: test get_symbol_coord for each modulation type with a sample bit string.
-    modulations = ['ASK', 'FSK', 'PSK', 'QAM', 'CSS']
-    sample_symbol = "1010"  # 4-bit example symbol
-    for mod in modulations:
-        coord = get_symbol_coord(mod, sample_symbol)
-        print(f"{mod}: Symbol {sample_symbol} maps to coordinate {coord}")
+
+def gray_encode(i):
+    """Return the Gray code of integer (or integer array) i."""
+    return np.bitwise_xor(i, np.right_shift(i, 1))
+
+
+def gray_decode(g):
+    """Inverse of gray_encode for integers or integer arrays."""
+    g = np.asarray(g).copy()
+    mask = np.right_shift(g, 1)
+    while np.any(mask):
+        g = np.bitwise_xor(g, mask)
+        mask = np.right_shift(mask, 1)
+    return g
+
+
+def qam_shape(M):
+    """Return (MI, MQ, kI, kQ) for a rectangular M-QAM grid.
+
+    Square for even log2(M) (4, 16, 64, 256, 1024); for odd log2(M) the
+    simulator uses a rectangular grid of 2^ceil(k/2) x 2^floor(k/2) points.
+    """
+    k = int(math.log2(M))
+    kI = (k + 1) // 2
+    kQ = k // 2
+    return 2 ** kI, 2 ** kQ, kI, kQ
+
+
+def _pam_levels(L):
+    """Symmetric PAM levels -(L-1), ..., -1, +1, ..., +(L-1)."""
+    return np.arange(-(L - 1), L, 2, dtype=float)
+
+
+def constellation(scheme, M):
+    """Return the complex constellation, indexed by symbol value (bits).
+
+    points[m] is the point transmitted for the bit group whose integer value
+    is m, with Gray labelling and unit average energy.
+    """
+    scheme = scheme.upper()
+    m = np.arange(M)
+
+    if scheme == "ASK":
+        # Unipolar amplitude levels 0, d, 2d, ... (on-off keying when M = 2).
+        idx = gray_decode(m)
+        pts = idx.astype(float) + 0j
+    elif scheme == "PSK":
+        idx = gray_decode(m)
+        offset = math.pi / 4 if M == 4 else 0.0
+        pts = np.exp(1j * (2 * math.pi * idx / M + offset))
+    elif scheme == "QAM":
+        if M == 2:
+            return constellation("PSK", 2)
+        MI, MQ, kI, kQ = qam_shape(M)
+        i_bits = np.right_shift(m, kQ)            # first kI bits -> I
+        q_bits = np.bitwise_and(m, MQ - 1)        # last kQ bits -> Q
+        i_lvl = _pam_levels(MI)[gray_decode(i_bits)]
+        q_lvl = _pam_levels(MQ)[gray_decode(q_bits)]
+        pts = i_lvl + 1j * q_lvl
+    else:
+        raise ValueError(f"{scheme} has no 2-D constellation")
+
+    energy = np.mean(np.abs(pts) ** 2)
+    return pts / math.sqrt(energy)
+
+
+def detect(scheme, M, r):
+    """Minimum-distance hard decision. Returns detected symbol values.
+
+    Uses per-axis slicing (ASK/QAM) or angle slicing (PSK), which equals
+    minimum-distance detection for these constellations and scales to large M.
+    """
+    scheme = scheme.upper()
+    r = np.asarray(r)
+    if scheme == "QAM" and M == 2:
+        scheme = "PSK"
+
+    if scheme == "ASK":
+        pts = constellation("ASK", M)
+        d = np.real(pts[gray_encode(1)]) if M > 1 else 1.0   # level spacing
+        idx = np.clip(np.rint(np.real(r) / d), 0, M - 1).astype(int)
+        return gray_encode(idx)
+
+    if scheme == "PSK":
+        offset = math.pi / 4 if M == 4 else 0.0
+        ang = np.angle(r) - offset
+        idx = np.mod(np.rint(ang / (2 * math.pi / M)), M).astype(int)
+        return gray_encode(idx)
+
+    if scheme == "QAM":
+        MI, MQ, kI, kQ = qam_shape(M)
+        scale = math.sqrt(np.mean(np.abs(
+            _pam_levels(MI)[:, None] + 1j * _pam_levels(MQ)[None, :]) ** 2))
+        x = np.real(r) * scale
+        y = np.imag(r) * scale
+        i_idx = np.clip(np.rint((x + (MI - 1)) / 2), 0, MI - 1).astype(int)
+        q_idx = np.clip(np.rint((y + (MQ - 1)) / 2), 0, MQ - 1).astype(int)
+        return np.left_shift(gray_encode(i_idx), kQ) | gray_encode(q_idx)
+
+    raise ValueError(f"No coherent detector for {scheme}")
+
+
+def decision_boundaries(scheme, M):
+    """Line segments (for plotting) that separate the decision regions."""
+    scheme = scheme.upper()
+    lines = []
+    if scheme == "QAM" and M == 2:
+        scheme = "PSK"
+    if scheme == "ASK":
+        pts = np.sort(np.real(constellation("ASK", M)))
+        for a, b in zip(pts[:-1], pts[1:]):
+            x = (a + b) / 2
+            lines.append([[x, -1.0], [x, 1.0]])
+    elif scheme == "PSK":
+        offset = math.pi / 4 if M == 4 else 0.0
+        R = 1.6
+        for i in range(M):
+            th = offset + (2 * i + 1) * math.pi / M
+            lines.append([[0.0, 0.0], [R * math.cos(th), R * math.sin(th)]])
+    elif scheme == "QAM":
+        MI, MQ, _, _ = qam_shape(M)
+        lv = _pam_levels(MI)[:, None] + 1j * _pam_levels(MQ)[None, :]
+        scale = math.sqrt(np.mean(np.abs(lv) ** 2))
+        xmax = MI / scale
+        ymax = MQ / scale
+        for k in range(1, MI):
+            x = (-MI + 2 * k) / scale
+            lines.append([[x, -ymax], [x, ymax]])
+        for k in range(1, MQ):
+            y = (-MQ + 2 * k) / scale
+            lines.append([[-xmax, y], [xmax, y]])
+    return lines
+
+
+def bits_to_symbols(bits, k):
+    """Split a '0101..' string into integer symbol values of k bits each."""
+    return [int(bits[i:i + k], 2) for i in range(0, len(bits), k)]
+
+
+def symbol_to_bits(m, k):
+    return format(int(m), f"0{k}b")
+
+
+def count_bit_errors(tx, rx, k):
+    """Number of differing bits between two symbol-value arrays."""
+    x = np.bitwise_xor(np.asarray(tx), np.asarray(rx)).astype(np.int64)
+    errors = 0
+    for b in range(k):
+        errors += int(np.sum(np.right_shift(x, b) & 1))
+    return errors

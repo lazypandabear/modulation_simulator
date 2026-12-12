@@ -1,578 +1,662 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Modulator Simulator</title>
-    <!-- Bootstrap CSS -->
-    <link 
-      rel="stylesheet" 
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-    >
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6021065792371731"
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PUP Modulation Simulator</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6021065792371731"
      crossorigin="anonymous"></script>
-    <style>
-        /* Optional: Some custom overrides or additional styling */
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
-        /* Keep chart canvas at a reasonable height */
-        .chart-box canvas {
-            height: 300px !important;
-        }
-        .chart-container, .chart-row {
-            margin-bottom: 1rem;
-        }
-    </style>
+  <style>
+    body { background: #f6f7f9; }
+    .chart-card { background: #fff; border: 1px solid #dee2e6; border-radius: .5rem; padding: .75rem; height: 100%; }
+    .chart-card h6 { margin-bottom: .25rem; }
+    .chart-wrap { position: relative; height: 280px; }
+    .chart-wrap.square { height: 360px; }
+    .notice { font-size: .85rem; color: #495057; margin-top: .4rem; }
+    .notice b { color: #212529; }
+    .ctrl-help { font-size: .78rem; color: #6c757d; }
+    .metric-list .list-group-item { padding: .35rem .6rem; font-size: .88rem; }
+    .metric-list .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .explain { background: #eef4ff; border-left: 4px solid #0d6efd; padding: .6rem .8rem; border-radius: .25rem; font-size: .9rem; }
+    .explain code { color: #0b3d91; }
+    #busy { visibility: hidden; }
+    .sym-table { max-height: 280px; overflow-y: auto; font-size: .85rem; }
+    .range-val { font-family: ui-monospace, monospace; min-width: 4.5rem; display: inline-block; text-align: right; }
+    .sticky-controls { position: sticky; top: .5rem; }
+  </style>
 </head>
 <body>
-    <!-- Your page content goes here -->
-    <h1 align="center">PUP Digital Modulation Simulator</h1>
-    <p align="center">By: Engr. Dennis A. Garcia</p>
-    <!-- Add other body elements here -->
-<div class="container py-4">
-    <!-- Input Section -->
-    <h3 class="mb-3">Input Section</h3>
-    <form method="POST">
-        
-        <div class="row mb-3">
-            <!-- Left Column: Modulation Type -->
-            <div class="col-md-6">
-                <label class="form-label">Type of Digital Modulation:</label>
-                <div class="d-flex flex-wrap">
-                    <!-- Example using Bootstrap's form-check for radio buttons -->
-                    <div class="form-check me-3">
-                        <input 
-                          class="form-check-input" 
-                          type="radio" 
-                          name="mod_type" 
-                          value="QAM"
-                          id="modQAM"
-                          {% if mod_type == 'QAM' %}checked{% endif %}
-                        >
-                        <label class="form-check-label" for="modQAM">
-                            QAM
-                        </label>
-                    </div>
-                    <div class="form-check me-3">
-                        <input 
-                          class="form-check-input" 
-                          type="radio" 
-                          name="mod_type" 
-                          value="PSK" 
-                          id="modPSK"
-                          {% if mod_type == 'PSK' %}checked{% endif %}
-                        >
-                        <label class="form-check-label" for="modPSK">
-                            PSK
-                        </label>
-                    </div>
-                    <div class="form-check me-3">
-                        <input 
-                          class="form-check-input" 
-                          type="radio" 
-                          name="mod_type" 
-                          value="FSK" 
-                          id="modFSK"
-                          {% if mod_type == 'FSK' %}checked{% endif %}
-                        >
-                        <label class="form-check-label" for="modFSK">
-                            FSK
-                        </label>
-                    </div>
-                    <div class="form-check me-3">
-                        <input 
-                          class="form-check-input" 
-                          type="radio" 
-                          name="mod_type" 
-                          value="ASK"
-                          id="modASK"
-                          {% if mod_type == 'ASK' %}checked{% endif %}
-                        >
-                        <label class="form-check-label" for="modASK">
-                            ASK
-                        </label>
-                    </div>
-                    <div class="form-check me-3">
-                        <input 
-                          class="form-check-input" 
-                          type="radio" 
-                          name="mod_type" 
-                          value="CSS"
-                          id="modCSS"
-                          {% if mod_type == 'CSS' %}checked{% endif %}
-                        >
-                        <label class="form-check-label" for="modCSS">
-                            CSS
-                        </label>
-                    </div>
-                </div>
-            <div class="row">
-                    <div class="col-md-12">
-                      <!-- Second Row Content -->
-                      <div class="bg-light border p-3">
-                                <!-- Google AdSense Ad Unit -->
-                            <div style="margin: 1rem 0;">
-                                <!-- Example AdSense code snippet -->
-                            <!-- google_ad_sense_dennis_garcia_ad_unit -->
-                            <ins class="adsbygoogle"
-                                style="display:block"
-                                data-ad-client="ca-pub-6021065792371731"
-                                data-ad-slot="1643014458"
-                                data-ad-format="auto"
-                                data-full-width-responsive="true"></ins>
-                            <script>
-                                (adsbygoogle = window.adsbygoogle || []).push({});
-                            </script>
-                            </div>
-                      </div>
-                    </div>
-                  </div>
+<div class="container-xl py-3">
+  <h1 class="text-center h3 mb-0">PUP Modulation Simulator</h1>
+  <p class="text-center text-muted mb-3">By: Engr. Dennis A. Garcia</p>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-digital" type="button">Digital modulation</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-analog" type="button">Analog modulation</button></li>
+    <li class="ms-auto align-self-center"><span id="busy" class="spinner-border spinner-border-sm text-primary"></span> <span id="busyText" class="small text-muted"></span></li>
+  </ul>
+
+  <div class="tab-content">
+  <!-- ================================================================ DIGITAL -->
+  <div class="tab-pane fade show active" id="tab-digital">
+    <div class="row g-3">
+      <div class="col-lg-3">
+        <div class="sticky-controls">
+        <div class="card"><div class="card-body">
+          <label class="form-label fw-semibold mb-1">Modulation</label>
+          <div class="btn-group w-100 mb-1" role="group" id="dSchemeGroup">
+            {% for s in ['ASK','PSK','QAM','FSK','CSS'] %}
+            <input type="radio" class="btn-check" name="dScheme" id="dS{{s}}" value="{{s}}" {% if s=='QAM' %}checked{% endif %}>
+            <label class="btn btn-outline-primary btn-sm" for="dS{{s}}">{{s}}</label>
+            {% endfor %}
+          </div>
+          <div class="ctrl-help mb-2" id="dSchemeHelp"></div>
+
+          <label class="form-label mb-1" for="dOrder"><span id="dOrderLabel">Modulation order M</span></label>
+          <select class="form-select form-select-sm mb-1" id="dOrder"></select>
+          <div class="ctrl-help mb-2">k = log₂M bits are sent per symbol.</div>
+
+          <label class="form-label mb-1" for="dRate">Bit rate Rb (Mbps)</label>
+          <input type="number" class="form-control form-control-sm mb-2" id="dRate" value="1" min="0.001" step="0.1">
+
+          <label class="form-label mb-0" for="dEbn0">Eb/N0 <span class="range-val" id="dEbn0Val"></span></label>
+          <input type="range" class="form-range" id="dEbn0" min="-4" max="30" step="0.5" value="10">
+          <div class="ctrl-help mb-2">Energy per bit over noise density. Lower it and watch the received points spread.</div>
+
+          <div id="dPulseBox">
+            <label class="form-label mb-1" for="dPulse">Pulse shape</label>
+            <select class="form-select form-select-sm mb-1" id="dPulse">
+              <option value="rrc" selected>Root-raised-cosine</option>
+              <option value="rect">Rectangular</option>
+            </select>
+            <div id="dAlphaBox">
+              <label class="form-label mb-0" for="dAlpha">Roll-off α <span class="range-val" id="dAlphaVal"></span></label>
+              <input type="range" class="form-range" id="dAlpha" min="0.1" max="1" step="0.05" value="0.35">
             </div>
-
-            <!-- Right Column: Order, SNR, and Target Data Rate -->
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label class="form-label">Modulation Order (2^x):</label>
-                    <select class="form-select" name="mod_order">
-                        {% for val in [2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536] %}
-                            <option 
-                              value="{{val}}" 
-                              {% if mod_order == val %}selected{% endif %}
-                            >
-                              {{val}}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">SNR (dB):</label>
-                    <input 
-                      type="number" 
-                      step="0.01" 
-                      class="form-control"
-                      name="snr" 
-                      value="{{snr}}"
-                    >
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Target Data Rate (Mbps):</label>
-                    <input 
-                      type="number" 
-                      step="0.01"
-                      class="form-control"
-                      name="target_data_rate" 
-                      value="{{target_data_rate}}"
-                    >
-                </div>
-            </div>
-        </div>
-
-
-
-        <!-- Full width: Sample Data -->
-        <div class="mb-3">
-            <label class="form-label">Sample Data Stream (bits):</label>
-            <div class="input-group">
-              <input type="text" class="form-control" name="sample_data" value="{{ sample_data }}" placeholder="Enter bits here">
-              <!-- Hidden input to store bits_per_symbol -->
-              <input type="hidden" id="bitsPerSymbol" value="{{ bits_per_symbol }}">
-              <button type="button" class="btn btn-secondary" onclick="generateRandomBits()">Random Bits</button>
-              <button type="button" class="btn btn-warning" onclick="clearBits()">Clear</button>
-            </div>
+            <div class="ctrl-help mb-2">Pulse shape sets the bandwidth: B = (1 + α)·Rs for RRC.</div>
           </div>
 
-        <!-- Auto Compute & Button -->
-        <div class="mb-3 form-check">
-            <input 
-              type="checkbox" 
-              class="form-check-input" 
-              name="auto_compute" 
-              id="autoCompute"
-              {% if auto_compute %}checked{% endif %}
-              onchange="this.form.submit()"
-            >
-            <label class="form-check-label" for="autoCompute">
-                Auto Compute
-            </label>
-        </div>
-        <button type="submit" class="btn btn-primary">Run Simulation</button>
-    </form>
-</div>
+          <div id="dHBox" class="d-none">
+            <label class="form-label mb-0" for="dH">Tone spacing h = Δf / Rs <span class="range-val" id="dHVal"></span></label>
+            <input type="range" class="form-range" id="dH" min="0.25" max="3" step="0.25" value="1">
+            <div class="ctrl-help mb-2">h = 1, 2, … gives orthogonal tones for a non-coherent receiver.</div>
+          </div>
 
-<!-- Result Section -->
-<div class="container mb-4">
-    <h3>Result Section</h3>
-    <div class="row">
-        <div class="col-md-6">
-            <h4>Calculated Value</h4>
-            {% if calc_values.error %}
-                <p class="text-danger">{{calc_values.error}}</p>
-            {% else %}
-                <ul class="list-group">
-                {% for key, val in calc_values.items() %}
-                    {% if key != 'error' %}
-                        <li class="list-group-item">
-                            <strong>{{key}}:</strong> {{val}}
-                        </li>
-                    {% endif %}
-                {% endfor %}
-                </ul>
-            {% endif %}
+          <div id="dFcBox">
+            <label class="form-label mb-0" for="dFc">Carrier fc / Rs <span class="range-val" id="dFcVal"></span></label>
+            <input type="range" class="form-range" id="dFc" min="1" max="12" step="0.5" value="4">
+            <div class="ctrl-help mb-2">Carrier cycles per symbol. Real radios use fc ≫ Rs; small values keep the waveform readable.</div>
+          </div>
+
+          <label class="form-label mb-1" for="dBits">Data stream (bits)</label>
+          <div class="input-group input-group-sm mb-1">
+            <input type="text" class="form-control" id="dBits" value="0001101100100111" spellcheck="false">
+            <button class="btn btn-outline-secondary" type="button" id="dRandom">Random</button>
+            <button class="btn btn-outline-secondary" type="button" id="dClear">Clear</button>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="dNoise" checked>
+            <label class="form-check-label small" for="dNoise">Show received (noisy) waveform</label>
+          </div>
+        </div></div>
+        <div class="my-3 bg-light border p-2">
+          <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6021065792371731"
+               data-ad-slot="1643014458" data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
         </div>
-        <div class="col-md-6">
-            <h4>Standard Value</h4>
-            <ul class="list-group">
-            {% for key, val in standard_values.items() %}
-                <li class="list-group-item">
-                    <strong>{{key}}:</strong> {{val}}
-                </li>
+        </div>
+      </div>
+
+      <div class="col-lg-9">
+        <div class="explain mb-3" id="dExplain"></div>
+        <div id="dError" class="alert alert-danger d-none"></div>
+        <div id="dNotes" class="alert alert-warning py-2 small d-none"></div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-7">
+            <div class="chart-card">
+              <h6>Calculated values</h6>
+              <ul class="list-group metric-list" id="dMetrics"></ul>
+            </div>
+          </div>
+          <div class="col-md-5">
+            <div class="chart-card">
+              <h6>Theoretical reference</h6>
+              <ul class="list-group metric-list mb-3" id="dReference"></ul>
+              <h6>Bits → symbols (Gray-coded)</h6>
+              <div class="sym-table"><table class="table table-sm table-striped mb-0">
+                <thead><tr><th>#</th><th>Bits</th><th>Symbol</th></tr></thead>
+                <tbody id="dSymTable"></tbody></table></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6"><div class="chart-card">
+            <h6>Baseband I(t) and Q(t)</h6>
+            <div class="chart-wrap"><canvas id="cBaseband"></canvas></div>
+            <div class="notice" id="nBaseband"></div>
+          </div></div>
+          <div class="col-md-6"><div class="chart-card">
+            <h6 id="hPassband">Modulated carrier s(t)</h6>
+            <div class="chart-wrap"><canvas id="cPassband"></canvas></div>
+            <div class="notice" id="nPassband"></div>
+          </div></div>
+          <div class="col-md-6"><div class="chart-card">
+            <h6>Power spectrum</h6>
+            <div class="chart-wrap"><canvas id="cSpectrum"></canvas></div>
+            <div class="notice" id="nSpectrum"></div>
+          </div></div>
+          <div class="col-md-6"><div class="chart-card">
+            <h6 id="hConst">Constellation at the receiver</h6>
+            <div class="chart-wrap square"><canvas id="cConst"></canvas></div>
+            <div class="notice" id="nConst"></div>
+          </div></div>
+          <div class="col-md-6"><div class="chart-card">
+            <h6 id="hEye">Eye diagram (matched-filter output, I channel)</h6>
+            <div class="chart-wrap"><canvas id="cEye"></canvas></div>
+            <div class="notice" id="nEye"></div>
+          </div></div>
+          <div class="col-md-6"><div class="chart-card">
+            <h6>Bit error rate vs Eb/N0</h6>
+            <div class="chart-wrap"><canvas id="cBer"></canvas></div>
+            <div class="notice" id="nBer"></div>
+          </div></div>
+          <div class="col-md-6"><div class="chart-card">
+            <h6>Throughput vs Eb/N0</h6>
+            <div class="chart-wrap"><canvas id="cThr"></canvas></div>
+            <div class="notice" id="nThr"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ ANALOG -->
+  <div class="tab-pane fade" id="tab-analog">
+    <div class="row g-3">
+      <div class="col-lg-3">
+        <div class="card sticky-controls"><div class="card-body">
+          <label class="form-label fw-semibold mb-1">Modulation</label>
+          <div class="btn-group w-100 mb-2" role="group">
+            {% for s, lbl in [('AM','AM'),('DSB','DSB-SC'),('SSB','SSB'),('FM','FM'),('PM','PM')] %}
+            <input type="radio" class="btn-check" name="aType" id="aT{{s}}" value="{{s}}" {% if s=='AM' %}checked{% endif %}>
+            <label class="btn btn-outline-primary btn-sm" for="aT{{s}}">{{lbl}}</label>
             {% endfor %}
-            </ul>
-        </div>
-    </div>
-</div>
+          </div>
+          <label class="form-label mb-1" for="aMsg">Message m(t)</label>
+          <select class="form-select form-select-sm mb-2" id="aMsg">
+            <option value="sine">Sine tone</option>
+            <option value="two_tone">Two tones (fm and 2.5·fm)</option>
+            <option value="square">Square wave (up to 9th harmonic)</option>
+            <option value="triangle">Triangle wave (up to 9th harmonic)</option>
+          </select>
+          <label class="form-label mb-1" for="aFm">Message frequency fm (Hz)</label>
+          <input type="number" class="form-control form-control-sm mb-2" id="aFm" value="1000" min="1" step="100">
+          <label class="form-label mb-0" for="aFc">Carrier fc = <span class="range-val" id="aFcVal"></span></label>
+          <input type="range" class="form-range" id="aFc" min="3" max="60" step="1" value="20">
+          <div class="ctrl-help mb-2">Carrier as a multiple of fm (broadcast AM uses ~100–300×; kept small so cycles are visible).</div>
 
-<!-- Chart Section -->
-<div class="container mb-4">
-    <h3>Chart Section</h3>
-    <!-- 2x2 Grid for four charts -->
-    <div class="row chart-container">
-        <!-- Time Domain Chart -->
-        <div class="col-md-6 chart-box">
-            <canvas id="timeDomainChart"></canvas>
+          <div id="aMuBox">
+            <label class="form-label mb-0" for="aMu">Modulation index μ <span class="range-val" id="aMuVal"></span></label>
+            <input type="range" class="form-range" id="aMu" min="0" max="2" step="0.05" value="0.5">
+            <div class="ctrl-help mb-2">Push μ above 1 to see overmodulation and envelope distortion.</div>
+          </div>
+          <div id="aDevBox" class="d-none">
+            <label class="form-label mb-0" for="aDev">Peak deviation Δf = <span class="range-val" id="aDevVal"></span></label>
+            <input type="range" class="form-range" id="aDev" min="0" max="15" step="0.1" value="5">
+            <div class="ctrl-help mb-2">As a multiple of fm, so the slider value is β for a sine tone.</div>
+          </div>
+          <div id="aBetaBox" class="d-none">
+            <label class="form-label mb-0" for="aBeta">Peak phase deviation β <span class="range-val" id="aBetaVal"></span></label>
+            <input type="range" class="form-range" id="aBeta" min="0" max="10" step="0.1" value="2">
+          </div>
+          <div id="aPhBox" class="d-none">
+            <label class="form-label mb-0" for="aPh">Receiver phase error φe <span class="range-val" id="aPhVal"></span></label>
+            <input type="range" class="form-range" id="aPh" min="0" max="90" step="5" value="0">
+            <div class="ctrl-help mb-2">Local carrier phase error in the coherent detector.</div>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="aNoise">
+            <label class="form-check-label small" for="aNoise">Add channel noise</label>
+          </div>
+          <div id="aSnrBox" class="d-none">
+            <label class="form-label mb-0" for="aSnr">Reference SNR γ <span class="range-val" id="aSnrVal"></span></label>
+            <input type="range" class="form-range" id="aSnr" min="0" max="50" step="1" value="25">
+            <div class="ctrl-help">γ = Sᵢ / (N₀·W). Drop FM below ~20 dB to see the threshold effect.</div>
+          </div>
+          <div class="form-check form-switch mt-2">
+            <input class="form-check-input" type="checkbox" id="aDb">
+            <label class="form-check-label small" for="aDb">Spectrum in dB</label>
+          </div>
+        </div></div>
+      </div>
+      <div class="col-lg-9">
+        <div class="explain mb-3" id="aExplain"></div>
+        <div id="aError" class="alert alert-danger d-none"></div>
+        <div id="aNotes" class="alert alert-warning py-2 small d-none"></div>
+        <div class="row g-3">
+          <div class="col-md-6"><div class="chart-card">
+            <h6>Message m(t)</h6>
+            <div class="chart-wrap"><canvas id="aMsgChart"></canvas></div>
+          </div></div>
+          <div class="col-md-6"><div class="chart-card">
+            <h6>Modulated signal s(t)</h6>
+            <div class="chart-wrap"><canvas id="aModChart"></canvas></div>
+            <div class="notice" id="naMod"></div>
+          </div></div>
+          <div class="col-md-6"><div class="chart-card">
+            <h6>Amplitude spectrum</h6>
+            <div class="chart-wrap"><canvas id="aSpecChart"></canvas></div>
+            <div class="notice" id="naSpec"></div>
+          </div></div>
+          <div class="col-md-6"><div class="chart-card">
+            <h6 id="haDemod">Demodulated output</h6>
+            <div class="chart-wrap"><canvas id="aDemodChart"></canvas></div>
+            <div class="notice" id="naDemod"></div>
+          </div></div>
+          <div class="col-12"><div class="chart-card">
+            <h6>Calculated values</h6>
+            <ul class="list-group metric-list" id="aMetrics"></ul>
+          </div></div>
         </div>
-        <!-- Frequency Spectrum Chart -->
-        <div class="col-md-6 chart-box">
-            <canvas id="freqChart"></canvas>
-        </div>
-        <!-- BER vs SNR Chart -->
-        <div class="col-md-6 chart-box">
-            <canvas id="berSNRChart"></canvas>
-        </div>
-        <!-- SNR vs Throughput Chart -->
-        <div class="col-md-6 chart-box">
-            <canvas id="snrThroughputChart"></canvas>
-        </div>
+      </div>
     </div>
-
-    <!-- Noise and Constellation Charts -->
-    <div class="row chart-row">
-        <div class="col-md-6 chart-box">
-            <canvas id="noiseChart"></canvas>
-        </div>
-        <div class="col-md-6 chart-box">
-            <canvas id="constellationChart"></canvas>
-        </div>
-    </div>
+  </div>
+  </div>
+  <p class="text-center text-muted small mt-4">All waveforms are computed from the modulation equations; error rates are measured by sending random data through the simulated receiver and compared with the textbook formulas.</p>
 </div>
 
 <script>
+const ORDERS = {{ orders|tojson }};
+Chart.defaults.animation = false;
+Chart.defaults.font.size = 11;
 
-function generateRandomBits() {
-  // Get the modulation order from the select input
-  const modOrderElem = document.querySelector('select[name="mod_order"]');
-  const modOrder = parseInt(modOrderElem.value, 10);
-  
-  // Compute bits per symbol = log2(modOrder)
-  let bitsPerSymbol = Math.log2(modOrder);
-  bitsPerSymbol = Math.floor(bitsPerSymbol); // ensure an integer value
-  
-  // Generate a string with exactly bitsPerSymbol random bits
-  let newBits = "";
-  for (let i = 0; i < bitsPerSymbol; i++) {
-    newBits += Math.random() < 0.5 ? "0" : "1";
+// ---------------------------------------------------------------- helpers
+function eng(v, unit) {
+  const a = Math.abs(v);
+  const p = [[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']];
+  if (a === 0) return '0' + (unit ? ' ' + unit : '');
+  for (const [f, s] of p) if (a >= f * 0.9999) return +(v / f).toPrecision(3) + ' ' + s + (unit || '');
+  return v.toExponential(1) + ' ' + (unit || '');
+}
+const $ = id => document.getElementById(id);
+const charts = {};
+function lineDS(label, pts, color, extra) {
+  return Object.assign({label, data: pts, borderColor: color, backgroundColor: color, showLine: true,
+    pointRadius: 0, borderWidth: 1.5, tension: 0}, extra || {});
+}
+function xy(xs, ys) { return xs.map((x, i) => ({x, y: ys[i]})); }
+function draw(id, config) {
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart($(id), config);
+}
+function axes(xTitle, yTitle, xUnit, extraX, extraY) {
+  return {
+    x: Object.assign({type: 'linear', title: {display: true, text: xTitle},
+         ticks: {callback: v => xUnit ? eng(v, xUnit) : +v.toPrecision(3)}}, extraX || {}),
+    y: Object.assign({title: {display: true, text: yTitle}}, extraY || {})
+  };
+}
+function baseOpts(scales, legend = true) {
+  return {maintainAspectRatio: false, parsing: false, normalized: true,
+          plugins: {legend: {display: legend, labels: {boxWidth: 12, filter: it => it.text !== ''}}, tooltip: {enabled: true}}, scales};
+}
+function listMetrics(el, items) {
+  el.innerHTML = items.map(m => `<li class="list-group-item d-flex justify-content-between gap-2">
+    <span>${m.label}</span><span class="val text-end">${m.value}</span></li>`).join('');
+}
+function showNotes(el, notes) {
+  if (notes && notes.length) { el.innerHTML = notes.join('<br>'); el.classList.remove('d-none'); }
+  else el.classList.add('d-none');
+}
+let pending = 0;
+function busy(on) {
+  pending += on ? 1 : -1;
+  $('busy').style.visibility = pending > 0 ? 'visible' : 'hidden';
+  $('busyText').textContent = pending > 0 ? 'computing…' : '';
+}
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+const controllers = {};
+async function post(url, body) {
+  if (controllers[url]) controllers[url].abort();
+  controllers[url] = new AbortController();
+  busy(true);
+  try {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                body: JSON.stringify(body), signal: controllers[url].signal});
+    const j = await r.json();
+    return j;
+  } finally { busy(false); }
+}
+// draw text labels next to points of datasets that carry a `pointLabels` array
+const labelPlugin = {
+  id: 'pointLabels',
+  afterDatasetsDraw(chart) {
+    const ctx = chart.ctx;
+    chart.data.datasets.forEach((ds, i) => {
+      if (!ds.pointLabels) return;
+      const meta = chart.getDatasetMeta(i);
+      ctx.save(); ctx.font = '10px monospace'; ctx.fillStyle = ds.labelColor || '#222';
+      meta.data.forEach((pt, j) => { const l = ds.pointLabels[j]; if (l) ctx.fillText(l, pt.x + 4, pt.y - 4); });
+      ctx.restore();
+    });
   }
-  
-  // Append the new bits to the sample data input field
-  const sampleInput = document.querySelector('input[name="sample_data"]');
-  sampleInput.value += newBits;
+};
+Chart.register(labelPlugin);
+
+// ---------------------------------------------------------------- DIGITAL
+const D_TEXT = {
+  ASK: {help: 'Amplitude-shift keying: data in the carrier amplitude.',
+    explain: `<b>ASK</b> — <code>s(t) = A<sub>m</sub>·p(t)·cos(2πf<sub>c</sub>t)</code>. The symbol picks one of M amplitude levels
+      0, d, 2d, … (M = 2 is on-off keying). Only the I axis is used, so the points lie on a line. Because one level is zero and the
+      others are all positive, ASK needs more energy than PSK or QAM for the same error rate.`},
+  PSK: {help: 'Phase-shift keying: data in the carrier phase.',
+    explain: `<b>PSK</b> — <code>s(t) = p(t)·cos(2πf<sub>c</sub>t + φ<sub>m</sub>)</code>, φ<sub>m</sub> = 2πm/M. All points sit on one circle
+      (constant energy). As M grows the points crowd together: the distance between neighbours shrinks as sin(π/M), so each doubling of M
+      above 4 costs about 6 dB.`},
+  QAM: {help: 'Quadrature amplitude modulation: data in amplitude and phase.',
+    explain: `<b>QAM</b> — <code>s(t) = I<sub>m</sub>·p(t)·cos(2πf<sub>c</sub>t) − Q<sub>m</sub>·p(t)·sin(2πf<sub>c</sub>t)</code>. Two independent
+      amplitude-modulated carriers 90° apart. The points form a grid (square for even k, rectangular here for odd k), so QAM packs points more
+      efficiently than PSK. Gray coding makes neighbouring points differ by one bit.`},
+  FSK: {help: 'Frequency-shift keying: data in the carrier frequency.',
+    explain: `<b>M-FSK</b> — <code>s(t) = cos(2π(f<sub>c</sub> + f<sub>m</sub>)t + θ)</code> with tones spaced Δf = h·R<sub>s</sub> apart and continuous
+      phase. FSK has no 2-D constellation: the M tones are separate, orthogonal signals. Adding tones <i>improves</i> the error rate per bit but
+      widens the bandwidth — the opposite trade-off to PSK and QAM.`},
+  CSS: {help: 'Chirp spread spectrum, as used by LoRa.',
+    explain: `<b>CSS (LoRa)</b> — each symbol is a chirp whose frequency sweeps the bandwidth B = 2<sup>SF</sup>·R<sub>s</sub>. The data sets
+      where the sweep <i>starts</i> (a cyclic shift); the frequency wraps from the top back to the bottom. The receiver multiplies by a down-chirp
+      and takes an FFT: the peak bin is the symbol. Because Es/N0 = SNR·2<sup>SF</sup>, LoRa decodes even when the SNR in its bandwidth is
+      negative (below the noise floor).`},
+};
+
+function dParams() {
+  return {
+    scheme: document.querySelector('input[name=dScheme]:checked').value,
+    order: parseInt($('dOrder').value, 10),
+    bit_rate_mbps: parseFloat($('dRate').value),
+    ebn0_db: parseFloat($('dEbn0').value),
+    pulse: $('dPulse').value,
+    alpha: parseFloat($('dAlpha').value),
+    fc_ratio: parseFloat($('dFc').value),
+    fsk_h: parseFloat($('dH').value),
+    bits: $('dBits').value,
+    show_noise: $('dNoise').checked,
+  };
+}
+function fillOrders(keep) {
+  const s = document.querySelector('input[name=dScheme]:checked').value;
+  const sel = $('dOrder');
+  const prev = keep ? parseInt(sel.value, 10) : null;
+  sel.innerHTML = ORDERS[s].map(m => `<option value="${m}">${s === 'CSS' ? 'SF ' + Math.log2(m) + '  (M = ' + m + ')' : m}</option>`).join('');
+  const def = {ASK: 4, PSK: 8, QAM: 16, FSK: 4, CSS: 128}[s];
+  sel.value = ORDERS[s].includes(prev) ? prev : def;
+  $('dOrderLabel').textContent = s === 'CSS' ? 'Spreading factor SF (M = 2^SF chips)' : 'Modulation order M';
+}
+function dUpdateVisibility() {
+  const s = document.querySelector('input[name=dScheme]:checked').value;
+  const linear = ['ASK', 'PSK', 'QAM'].includes(s);
+  $('dPulseBox').classList.toggle('d-none', !linear);
+  $('dAlphaBox').classList.toggle('d-none', $('dPulse').value !== 'rrc');
+  $('dHBox').classList.toggle('d-none', s !== 'FSK');
+  $('dFcBox').classList.toggle('d-none', s === 'CSS');
+  $('dSchemeHelp').textContent = D_TEXT[s].help;
+  $('dExplain').innerHTML = D_TEXT[s].explain;
+  $('dEbn0Val').textContent = $('dEbn0').value + ' dB';
+  $('dAlphaVal').textContent = (+$('dAlpha').value).toFixed(2);
+  $('dHVal').textContent = (+$('dH').value).toFixed(2);
+  $('dFcVal').textContent = (+$('dFc').value).toFixed(1);
 }
 
+function renderDigital(r) {
+  const s = r.scheme, k = r.k;
+  showNotes($('dNotes'), r.notes);
+  listMetrics($('dMetrics'), r.metrics.concat([{label: 'Simulation sample rate', value: eng(r.sample_rate, 'Hz')}]));
+  listMetrics($('dReference'), r.reference);
+  $('dSymTable').innerHTML = r.symbol_table.map(t =>
+    `<tr><td>${t.n}</td><td class="font-monospace">${t.bits}</td><td>${t.I !== undefined ? `I = ${t.I}, Q = ${t.Q}<br><span class="text-muted">${t.desc}</span>` : t.desc}</td></tr>`).join('');
 
-function clearBits() {
-  // Simply clear the sample_data input
-  document.querySelector('input[name="sample_data"]').value = "";
+  const Ts = r.symbol_period;
+  // symbol boundaries as faint vertical lines
+  const nsym = Math.round((r.baseband.t[r.baseband.t.length - 1]) / Ts);
+  const grid = {id: 'symgrid', beforeDatasetsDraw(c) {
+    const xs = c.scales.x, ctx = c.ctx; ctx.save(); ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.setLineDash([3, 3]);
+    for (let i = 0; i <= nsym; i++) { const px = xs.getPixelForValue(i * Ts); ctx.beginPath(); ctx.moveTo(px, c.chartArea.top); ctx.lineTo(px, c.chartArea.bottom); ctx.stroke(); }
+    ctx.restore(); }};
+
+  // Baseband
+  const bb = r.baseband;
+  draw('cBaseband', {type: 'scatter', data: {datasets: [
+      lineDS('I(t)', xy(bb.t, bb.I), '#0d6efd'),
+      lineDS('Q(t)', xy(bb.t, bb.Q), '#dc3545')]},
+    options: baseOpts(axes('Time', 'Amplitude', 's')), plugins: s === 'CSS' ? [] : [grid]});
+  $('nBaseband').innerHTML = {
+    ASK: 'Only I(t) carries data; Q(t) stays at zero. Each level holds for one symbol (dashed lines).',
+    PSK: 'I = cos φ and Q = sin φ change together; the phase is the information.',
+    QAM: 'I(t) and Q(t) carry independent amplitude levels — two PAM signals at once.',
+    FSK: 'At baseband an FSK tone is a rotating phasor: I and Q are a cosine/sine pair whose speed (frequency) depends on the symbol.',
+    CSS: 'Each chirp speeds up across the symbol. The symbol value only changes where in the sweep it starts.'}[s] +
+    (['ASK','PSK','QAM'].includes(s) ? ' With RRC pulses the levels are smooth and overlap neighbouring symbols — that overlap is removed by the matched filter (see the eye diagram).' : '');
+
+  // Passband
+  if (r.passband) {
+    const pb = r.passband, ds = [];
+    if (pb.noisy) ds.push(lineDS('Received s(t) + noise', xy(pb.t, pb.noisy), 'rgba(150,150,150,0.6)', {borderWidth: 1}));
+    ds.push(lineDS('Transmitted s(t)', xy(pb.t, pb.s), '#198754'));
+    draw('cPassband', {type: 'scatter', data: {datasets: ds}, options: baseOpts(axes('Time', 'Amplitude', 's')), plugins: [grid]});
+    $('hPassband').textContent = 'Modulated carrier s(t)';
+    $('nPassband').innerHTML = `Carrier fc = ${eng(pb.fc, 'Hz')} (${(pb.fc / (1 / Ts)).toFixed(1)} cycles per symbol). ` + {
+      ASK: 'The amplitude of the carrier changes from symbol to symbol.',
+      PSK: 'Watch the carrier jump in phase at the symbol boundaries while its size stays the same (rectangular pulses).',
+      QAM: 'Both the size and the phase of the carrier change at each symbol.',
+      FSK: 'The carrier gets faster or slower from symbol to symbol, and the phase never jumps (continuous-phase FSK).'}[s];
+  } else {
+    if (charts.cPassband) { charts.cPassband.destroy(); delete charts.cPassband; }
+    $('hPassband').textContent = 'Modulated carrier s(t)';
+    $('nPassband').innerHTML = 'For CSS the chirp is shown at baseband (left) because its bandwidth is much larger than the symbol rate. A LoRa radio shifts this baseband chirp up to its carrier (for example 868 or 915 MHz).';
+  }
+
+  // Spectrum
+  const sp = r.spectrum, sds = [lineDS('PSD', xy(sp.f, sp.p), '#fd7e14')];
+  const [lo, hi] = sp.occupied;
+  sds.push(lineDS('99 % power band', [{x: lo, y: -60}, {x: lo, y: 3}], 'rgba(13,110,253,0.6)', {borderDash: [5, 4]}));
+  sds.push(lineDS('', [{x: hi, y: -60}, {x: hi, y: 3}], 'rgba(13,110,253,0.6)', {borderDash: [5, 4]}));
+  draw('cSpectrum', {type: 'scatter', data: {datasets: sds},
+    options: baseOpts(axes(sp.passband ? 'Frequency' : 'Frequency offset from carrier', 'PSD (dB, relative)', 'Hz', {}, {min: -60, max: 5}))});
+  $('nSpectrum').innerHTML = `Measured 99 % bandwidth: <b>${eng(hi - lo, 'Hz')}</b>; formula: ${eng(sp.bw_ref, 'Hz')}. ` + (
+    ['ASK','PSK','QAM'].includes(s) ? ($('dPulse').value === 'rect'
+      ? 'Rectangular pulses give a sinc² spectrum with slowly decaying side lobes — switch to RRC to confine it.'
+      : 'RRC pulses confine the signal to (1 + α)·Rs; change α and watch the edges move. Changing M at a fixed bit rate changes Rs and so the bandwidth.')
+    + (s === 'ASK' ? ' The spike at fc is the carrier: unipolar ASK always transmits a carrier component.' : '')
+    : s === 'FSK' ? 'One hump per tone; more tones or larger h widen the spectrum.' : 'The chirp spreads the power flat over the whole bandwidth B.');
+
+  // Constellation or detector output
+  if (r.constellation) {
+    const c = r.constellation, ds = [];
+    c.boundaries.forEach((seg, i) => ds.push(lineDS(i === 0 ? 'Decision boundaries' : '', seg.map(p => ({x: p[0], y: p[1]})), 'rgba(0,0,0,0.25)', {borderDash: [4, 3], borderWidth: 1})));
+    ds.push({label: 'Received samples', data: c.received, pointRadius: 1.5, backgroundColor: 'rgba(108,117,125,0.45)', borderColor: 'rgba(0,0,0,0)', showLine: false});
+    if (c.errors.length) ds.push({label: 'Symbol errors', data: c.errors, pointRadius: 2.5, pointStyle: 'crossRot', borderColor: '#dc3545', backgroundColor: '#dc3545', showLine: false});
+    ds.push({label: 'Ideal points', data: c.ideal, pointRadius: c.ideal.length > 256 ? 1.5 : 4, backgroundColor: '#000', showLine: false,
+             pointLabels: c.ideal.length <= 32 ? c.ideal.map(p => p.label) : null});
+    ds.push({label: 'Your data', data: c.user, pointRadius: 7, borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,0.15)', borderWidth: 2, showLine: false});
+    const L = Math.max(...c.ideal.map(p => Math.max(Math.abs(p.x), Math.abs(p.y)))) * 1.35 + 0.1;
+    draw('cConst', {type: 'scatter', data: {datasets: ds},
+      options: baseOpts({x: {min: -L, max: L, title: {display: true, text: 'In-phase (I)'}},
+                         y: {min: -L, max: L, title: {display: true, text: 'Quadrature (Q)'}}})});
+    $('hConst').textContent = 'Constellation at the receiver';
+    $('nConst').innerHTML = `Grey dots are matched-filter samples at Eb/N0 = ${$('dEbn0').value} dB. A sample that crosses a dashed boundary is decoded as the neighbouring symbol (red ×). ` +
+      'Labels show the Gray code: neighbours differ in one bit, so most symbol errors cost only one bit.';
+  } else {
+    const d = r.detector;
+    const colors = d.values.map((v, i) => i === d.sent ? '#198754' : '#adb5bd');
+    draw('cConst', {type: 'bar', data: {labels: d.values.map((_, i) => i), datasets: [{label: 'Normalised output', data: d.values, backgroundColor: colors, barPercentage: 1, categoryPercentage: 1}]},
+      options: {maintainAspectRatio: false, plugins: {legend: {display: false}},
+                scales: {x: {title: {display: true, text: d.xlabel}, ticks: {maxTicksLimit: 16}}, y: {min: 0, max: 1.05, title: {display: true, text: 'Magnitude'}}}}});
+    $('hConst').textContent = d.title;
+    $('nConst').innerHTML = (s === 'FSK'
+      ? 'The receiver correlates the received symbol with every tone and picks the largest. Green is the tone that was sent.'
+      : 'After multiplying by a down-chirp the symbol becomes a single tone, so the FFT shows one peak at the sent shift (green). Noise raises the other bins; an error happens when one of them wins.')
+      + ' There is no I/Q constellation for this scheme because its symbols are orthogonal signals, not points in one plane.';
+  }
+
+  // Eye or instantaneous frequency
+  if (r.eye) {
+    const e = r.eye;
+    const ds = e.traces.map((tr, i) => lineDS(i === 0 ? 'Traces (2 symbols each)' : '', xy(e.x, tr), 'rgba(13,110,253,0.25)', {borderWidth: 1}));
+    draw('cEye', {type: 'scatter', data: {datasets: ds}, options: baseOpts(axes('Time (symbols, 0 = sampling instant)', 'I amplitude'), false)});
+    $('hEye').textContent = 'Eye diagram (matched-filter output, I channel)';
+    $('nEye').innerHTML = 'The receiver samples at t = 0. A wide-open eye means no inter-symbol interference and a good noise margin; noise closes the eye vertically. ' +
+      ($('dPulse').value === 'rrc' ? 'With RRC at both ends all traces pass through the ideal levels at t = 0 (Nyquist criterion).' : 'Rectangular pulses give triangular traces that peak at t = 0.');
+  } else {
+    const f = r.inst_freq;
+    draw('cEye', {type: 'scatter', data: {datasets: [lineDS(f.label, xy(f.t, f.f), '#6f42c1')]}, options: baseOpts(axes('Time', 'Frequency', 's', {}, {ticks: {callback: v => eng(v, 'Hz')}})), plugins: s === 'CSS' ? [] : [grid]});
+    $('hEye').textContent = 'Instantaneous frequency';
+    $('nEye').innerHTML = s === 'FSK' ? 'Each symbol sends one tone. The spacing between tones is h·Rs.'
+      : 'Each line is one chirp. The sweep starts at a symbol-dependent frequency and wraps from +B/2 to −B/2.';
+  }
+
+  // BER
+  const b = r.ber_curve;
+  draw('cBer', {type: 'scatter', data: {datasets: [
+      lineDS('Theory', b.theory, '#212529'),
+      {label: 'Simulated', data: b.sim, pointRadius: 4, backgroundColor: '#fd7e14', showLine: false},
+      {label: 'Your operating point', data: [b.point], pointRadius: 7, pointStyle: 'rectRot', backgroundColor: '#0d6efd', showLine: false}]},
+    options: baseOpts(axes('Eb/N0 (dB)', 'Bit error rate', null, {min: -4, max: 30}, {type: 'logarithmic', min: 1e-7, max: 1,
+      ticks: {callback: v => { const l = Math.log10(v); return Math.abs(l - Math.round(l)) < 1e-6 ? '1e' + Math.round(l) : ''; }}}))});
+  $('nBer').innerHTML = 'The line is the textbook formula; the orange dots are measured by sending random bits through this simulated transmitter, channel and receiver. ' +
+    'Compare schemes: higher M moves the curve right (needs more energy) for ASK, PSK and QAM, but left for FSK and CSS.';
+
+  // Throughput
+  const th = r.throughput;
+  draw('cThr', {type: 'scatter', data: {datasets: [
+      lineDS('Goodput (1500-byte frames)', th.goodput, '#0d6efd'),
+      lineDS('Shannon capacity of the occupied bandwidth', th.capacity, '#adb5bd', {borderDash: [6, 4]})]},
+    options: baseOpts(axes('Eb/N0 (dB)', 'Throughput', null, {min: -4, max: 30}, {ticks: {callback: v => eng(v, 'bit/s')}}))});
+  $('nThr').innerHTML = `Goodput = R<sub>b</sub>·(1 − BER)<sup>12000</sup>: the rate of frames that arrive without a single bit error. It collapses within a few dB once BER rises above about 10⁻⁵. The dashed line is the most any scheme could carry in the same bandwidth.`;
 }
-    // Time Domain Chart
-        const timeData = {{ time_domain_data|safe }};
-        const timeValues = {{ time_values|safe }};
 
-                // Build an array of {x, y} points
-        const timePoints = timeValues.map((t, i) => ({
-            x: t,
-            y: timeData[i]
-        }));
-        //console.log("Time Values from server:", timeValues);  // Debug output
-        const timeCtx = document.getElementById('timeDomainChart').getContext('2d');
-        new Chart(timeCtx, {
-    type: 'line',
-    data: {
-      // No separate labels array here. We store everything in "datasets"
-      datasets: [{
-        label: 'Time Domain Signal (Time in sec)',
-        data: timePoints,    // Our array of {x, y} points
-        borderColor: 'blue',
-        fill: false
-      }]
-    },
-    options: {
-      maintainAspectRatio: false,
-      plugins: { legend: { display: true } },
-      scales: {
-        x: {
-          type: 'linear',  // Ensure a numeric axis
-          title: { display: true, text: 'Time (s)' },
-          ticks: {
-            // If you want scientific notation:
-            callback: function(value, index, ticks) {
-              return Number(value).toExponential(2);
-            }
-          }
-        },
-        y: {
-          title: { display: true, text: 'Amplitude' }
-        }
-      }
-    }
-  });
+const runDigital = debounce(async () => {
+  dUpdateVisibility();
+  const j = await post('/api/digital', dParams()).catch(e => (e.name === 'AbortError' ? null : {error: String(e)}));
+  if (!j) return;
+  if (j.error) { $('dError').textContent = j.error; $('dError').classList.remove('d-none'); return; }
+  $('dError').classList.add('d-none');
+  renderDigital(j);
+}, 250);
 
+document.querySelectorAll('input[name=dScheme]').forEach(el => el.addEventListener('change', () => { fillOrders(false); runDigital(); }));
+['dOrder', 'dRate', 'dEbn0', 'dPulse', 'dAlpha', 'dFc', 'dH', 'dBits', 'dNoise'].forEach(id => {
+  $(id).addEventListener('input', () => { dUpdateVisibility(); runDigital(); });
+});
+$('dRandom').addEventListener('click', () => {
+  const k = Math.log2(parseInt($('dOrder').value, 10));
+  let b = ''; for (let i = 0; i < 8 * k; i++) b += Math.random() < 0.5 ? '0' : '1';
+  $('dBits').value = b; runDigital();
+});
+$('dClear').addEventListener('click', () => { $('dBits').value = ''; runDigital(); });
 
-    // Frequency Spectrum Chart (linear x-axis)
-    const freqDataRaw = {{ freq_data|safe }};
+// ---------------------------------------------------------------- ANALOG
+const A_TEXT = {
+  AM: `<b>AM (DSB with carrier)</b> — <code>s(t) = A<sub>c</sub>[1 + μ·m(t)]·cos(2πf<sub>c</sub>t)</code>. The envelope follows the message, so a
+       simple envelope detector recovers it — but only while μ ≤ 1. Most of the power sits in the carrier, which carries no information
+       (efficiency ≤ 33 % for a tone).`,
+  DSB: `<b>DSB-SC</b> — <code>s(t) = A<sub>c</sub>·m(t)·cos(2πf<sub>c</sub>t)</code>. The carrier is suppressed, so all power is in the sidebands. The
+       envelope is |m(t)|, so an envelope detector fails; the receiver needs a local carrier in phase with the transmitter. A phase error φe
+       scales the output by cos φe.`,
+  SSB: `<b>SSB (upper sideband)</b> — <code>s(t) = A<sub>c</sub>[m(t)·cos(2πf<sub>c</sub>t) − m̂(t)·sin(2πf<sub>c</sub>t)]</code>, where m̂ is the
+       Hilbert transform of m. One sideband carries all the information, so the bandwidth is halved to W. A receiver phase error shifts the phase of
+       every message component instead of just reducing the level.`,
+  FM: `<b>FM</b> — <code>s(t) = A<sub>c</sub>·cos(2πf<sub>c</sub>t + 2πk<sub>f</sub>∫m(τ)dτ)</code>. The instantaneous frequency is f<sub>c</sub> + k<sub>f</sub>·m(t),
+       with peak deviation Δf. For a tone the spectrum is a carrier and side lines at f<sub>c</sub> ± n·f<sub>m</sub> with amplitudes |J<sub>n</sub>(β)|,
+       β = Δf/f<sub>m</sub>. Carson's rule 2(Δf + W) holds about 98 % of the power. The envelope is constant.`,
+  PM: `<b>PM</b> — <code>s(t) = A<sub>c</sub>·cos(2πf<sub>c</sub>t + k<sub>p</sub>·m(t))</code>. The phase follows the message. PM of m(t) equals FM of
+       dm/dt, so for a sine tone it looks just like FM; try the square wave to see the difference (phase steps instead of frequency steps).`,
+};
+function aType() { return document.querySelector('input[name=aType]:checked').value; }
+function aParams() {
+  const fm = parseFloat($('aFm').value);
+  return {type: aType(), message: $('aMsg').value, fm_hz: fm, fc_hz: fm * parseFloat($('aFc').value),
+          mu: parseFloat($('aMu').value), freq_dev_hz: fm * parseFloat($('aDev').value), beta_pm: parseFloat($('aBeta').value),
+          phase_err_deg: parseFloat($('aPh').value), noise: $('aNoise').checked, snr_db: parseFloat($('aSnr').value)};
+}
+function aUpdateVisibility() {
+  const t = aType(), fm = parseFloat($('aFm').value) || 0;
+  $('aMuBox').classList.toggle('d-none', t !== 'AM');
+  $('aDevBox').classList.toggle('d-none', t !== 'FM');
+  $('aBetaBox').classList.toggle('d-none', t !== 'PM');
+  $('aPhBox').classList.toggle('d-none', !(t === 'DSB' || t === 'SSB'));
+  $('aSnrBox').classList.toggle('d-none', !$('aNoise').checked);
+  $('aFcVal').textContent = $('aFc').value + '·fm = ' + eng(fm * $('aFc').value, 'Hz');
+  $('aMuVal').textContent = (+$('aMu').value).toFixed(2);
+  $('aDevVal').textContent = (+$('aDev').value).toFixed(1) + '·fm = ' + eng(fm * $('aDev').value, 'Hz');
+  $('aBetaVal').textContent = (+$('aBeta').value).toFixed(1) + ' rad';
+  $('aPhVal').textContent = $('aPh').value + '°';
+  $('aSnrVal').textContent = $('aSnr').value + ' dB';
+  $('aExplain').innerHTML = A_TEXT[t];
+}
+function renderAnalog(r) {
+  const T = r.time, t = r.type;
+  showNotes($('aNotes'), r.notes);
+  listMetrics($('aMetrics'), r.metrics);
+  draw('aMsgChart', {type: 'scatter', data: {datasets: [lineDS('m(t)', xy(T.t, T.m), '#0d6efd')]}, options: baseOpts(axes('Time', 'Amplitude', 's'), false)});
 
-    // Convert freqDataRaw into an array of { x, y } objects
-    // e.g., if freq_data looks like [{freq: 10, amp: -40}, {freq: 20, amp: -45}, ...]
-    const freqPoints = freqDataRaw.map(d => ({
-    x: d.freq,
-    y: d.amp
-    }));
+  const ds = [];
+  if (T.r) ds.push(lineDS('Received (with noise)', xy(T.t, T.r), 'rgba(150,150,150,0.55)', {borderWidth: 1}));
+  ds.push(lineDS('s(t)', xy(T.t, T.s), '#198754', {borderWidth: 1}));
+  if (T.env) ds.push(lineDS(t === 'SSB' ? 'Envelope' : 'Envelope  ±A(t)', xy(T.t, T.env), '#dc3545', {borderDash: [5, 3]}));
+  if (T.env_neg) ds.push(lineDS('', xy(T.t, T.env_neg), '#dc3545', {borderDash: [5, 3]}));
+  draw('aModChart', {type: 'scatter', data: {datasets: ds}, options: baseOpts(axes('Time', 'Amplitude', 's'))});
+  $('naMod').innerHTML = {
+    AM: 'Red dashes: the envelope A<sub>c</sub>[1 + μm(t)]. When μ > 1 it crosses zero and the carrier phase flips — the envelope detector then sees |1 + μm| instead of the message.',
+    DSB: 'The envelope is |m(t)| and the carrier flips phase wherever m(t) crosses zero.',
+    SSB: 'For a single tone SSB is just one sinusoid at f<sub>c</sub> + f<sub>m</sub>; its envelope does not follow the message.',
+    FM: 'The amplitude never changes; the zero crossings bunch up where m(t) is positive and spread out where it is negative.',
+    PM: 'The amplitude never changes; the phase is advanced in proportion to m(t).'}[t];
 
-    const freqCtx = document.getElementById('freqChart').getContext('2d');
-    new Chart(freqCtx, {
-    type: 'line',
-    data: {
-        // Instead of labels + data, pass a single dataset with {x, y} points
-        datasets: [{
-        label: 'Power Spectral Density (dB/Hz)',
-        data: freqPoints,
-        borderColor: 'orange',
-        fill: false
-        }]
-    },
-    options: {
-        maintainAspectRatio: false,
-        plugins: { legend: { display: true } },
-        scales: {
-        x: {
-            // Force a numeric (linear) scale on the x-axis
-            type: 'linear',
-            title: { display: true, text: 'Frequency (Hz)' },
-            ticks: {
-            // Example: round the frequency tick labels
-            callback: function(value, index, ticks) {
-                return Math.round(value);
-            }
-            }
-        },
-        y: {
-            title: { display: true, text: 'PSD (dB/Hz)' }
-        }
-        }
-    }
-    });
+  const sp = r.spectrum, db = $('aDb').checked;
+  const conv = v => db ? 20 * Math.log10(Math.max(v, 1e-5)) : v;
+  const sds = [lineDS('Simulated spectrum', sp.f.map((f, i) => ({x: f, y: conv(sp.a[i])})), '#fd7e14')];
+  if (sp.theory.length) sds.push({label: 'Theory (line amplitudes)', data: sp.theory.map(p => ({x: p.x, y: conv(p.y)})), pointRadius: 4, pointStyle: 'circle', borderColor: '#212529', backgroundColor: 'rgba(0,0,0,0)', borderWidth: 1.5, showLine: false});
+  const yTop = db ? 5 : 1.1, yBot = db ? -80 : 0;
+  sds.push(lineDS(t === 'FM' || t === 'PM' ? 'Carson bandwidth' : 'Transmission bandwidth', [{x: sp.band[0], y: yBot}, {x: sp.band[0], y: yTop}], 'rgba(13,110,253,0.5)', {borderDash: [5, 4]}));
+  sds.push(lineDS('', [{x: sp.band[1], y: yBot}, {x: sp.band[1], y: yTop}], 'rgba(13,110,253,0.5)', {borderDash: [5, 4]}));
+  draw('aSpecChart', {type: 'scatter', data: {datasets: sds}, options: baseOpts(axes('Frequency', db ? 'Amplitude (dB)' : 'Amplitude (V)', 'Hz', {}, {min: yBot, max: yTop}))});
+  $('naSpec').innerHTML = (sp.theory.length ? 'Open circles are the textbook line amplitudes' + (t === 'FM' || t === 'PM' ? ' A<sub>c</sub>|J<sub>n</sub>(β)| (Bessel functions)' : '') + '; they should sit on top of the simulated lines. ' : '') + {
+    AM: 'Carrier at f<sub>c</sub> plus sidebands at f<sub>c</sub> ± f<sub>m</sub> with amplitude μA<sub>c</sub>/2.',
+    DSB: 'Only the two sidebands: no line at f<sub>c</sub>.',
+    SSB: 'Only the upper sideband: half the bandwidth of AM or DSB.',
+    FM: 'Raise β and watch power move from the carrier into more side lines. At β ≈ 2.405 the carrier line vanishes (first zero of J<sub>0</sub>).',
+    PM: 'Same Bessel structure as FM for a tone, with β equal to the peak phase deviation.'}[t];
 
+  const dd = [lineDS('Original m(t)', xy(T.t, T.m), 'rgba(13,110,253,0.5)', {borderDash: [6, 3]}),
+              lineDS(T.demod_label + ' output', xy(T.t, T.y), '#212529')];
+  if (T.extra) dd.push(lineDS(T.extra.label, xy(T.t, T.extra.y), '#dc3545', {borderWidth: 1}));
+  draw('aDemodChart', {type: 'scatter', data: {datasets: dd}, options: baseOpts(axes('Time', 'Amplitude', 's'))});
+  $('haDemod').textContent = 'Demodulated output — ' + T.demod_label;
+  $('naDemod').innerHTML = {
+    AM: 'With μ ≤ 1 the output matches the message. With μ > 1 the tops of the negative half-cycles fold over (distortion).',
+    DSB: 'The coherent detector recovers m(t)·cos φe. The red trace shows what an envelope detector would give: |m(t)|, which is wrong.',
+    SSB: 'With a phase error the output keeps its size but changes shape (phase distortion). An envelope detector cannot recover SSB.',
+    FM: 'The discriminator measures the instantaneous frequency. With noise and a low reference SNR you will see spikes (clicks): the FM threshold.',
+    PM: 'The phase detector reads the carrier phase directly.'}[t];
+}
+const runAnalog = debounce(async () => {
+  aUpdateVisibility();
+  const j = await post('/api/analog', aParams()).catch(e => (e.name === 'AbortError' ? null : {error: String(e)}));
+  if (!j) return;
+  if (j.error) { $('aError').textContent = j.error; $('aError').classList.remove('d-none'); return; }
+  $('aError').classList.add('d-none');
+  renderAnalog(j);
+}, 200);
+document.querySelectorAll('input[name=aType]').forEach(el => el.addEventListener('change', runAnalog));
+['aMsg', 'aFm', 'aFc', 'aMu', 'aDev', 'aBeta', 'aPh', 'aNoise', 'aSnr', 'aDb'].forEach(id => $(id).addEventListener('input', runAnalog));
+document.querySelector('[data-bs-target="#tab-analog"]').addEventListener('shown.bs.tab', () => { if (!charts.aMsgChart) runAnalog(); });
 
-
-    // BER vs SNR Chart
-    const berData = {{ ber_snr_data|safe }};
-    const berLabels = berData.map(d => d.snr);
-    const berVals = berData.map(d => d.ber);
-    const berCtx = document.getElementById('berSNRChart').getContext('2d');
-    new Chart(berCtx, {
-        type: 'line',
-        data: {
-            labels: berLabels,
-            datasets: [{
-                label: 'BER vs. SNR',
-                data: berVals,
-                borderColor: 'green',
-                fill: false
-            }]
-        },
-        options: {
-            maintainAspectRatio: false,
-            plugins: { legend: { display: true } },
-            scales: {
-                x: { title: { display: true, text: 'SNR (dB)' } },
-                y: {
-                    type: 'logarithmic',
-                    title: { display: true, text: 'Bit Error Rate' },
-                    ticks: {
-                        callback: function(value, index, ticks) {
-                            return Number(value).toExponential(2);
-                        }
-                    }
-                }
-            }
-        }
-    });
-
-
-    // SNR vs. Throughput Chart
-    const snrThrData = {{ snr_throughput_data|safe }};
-    const snrThrLabels = snrThrData.map(d => d.snr);
-    const thrVals = snrThrData.map(d => d.throughput);
-    const snrThrCtx = document.getElementById('snrThroughputChart').getContext('2d');
-    new Chart(snrThrCtx, {
-        type: 'line',
-        data: {
-            labels: snrThrLabels,
-            datasets: [{
-                label: 'SNR vs. Throughput',
-                data: thrVals,
-                borderColor: 'blue',
-                fill: false
-            }]
-        },
-        options: {
-            maintainAspectRatio: false,
-            plugins: { legend: { display: true } },
-            scales: {
-                x: { title: { display: true, text: 'SNR (dB)' } },
-                y: { title: { display: true, text: 'Throughput (Mbps)' } }
-            }
-        }
-    });
-
-    // Constellation Chart
-    const constData = {{ constellation_data|safe }};
-    const scatterData = constData.map(point => ({x: point.x, y: point.y}));
-    // Cross lines
-    const crossLines = [
-        {
-            label: 'Horizontal Axis',
-            type: 'line',
-            data: [{x: -2, y: 0}, {x: 2, y: 0}],
-            borderColor: 'black',
-            borderDash: [5, 5],
-            fill: false,
-            pointRadius: 0
-        },
-        {
-            label: 'Vertical Axis',
-            type: 'line',
-            data: [{x: 0, y: -2}, {x: 0, y: 2}],
-            borderColor: 'black',
-            borderDash: [5, 5],
-            fill: false,
-            pointRadius: 0
-        }
-    ];
-    const constCtx = document.getElementById('constellationChart').getContext('2d');
-    new Chart(constCtx, {
-        type: 'scatter',
-        data: {
-            datasets: [
-                {
-                    label: 'Constellation Points',
-                    data: scatterData,
-                    pointBackgroundColor: 'red'
-                }
-            ].concat(crossLines)
-        },
-        options: {
-            maintainAspectRatio: false,
-            plugins: { legend: { display: true } },
-            scales: {
-                x: { min: -2, max: 2, title: { display: true, text: 'In-Phase' } },
-                y: { min: -2, max: 2, title: { display: true, text: 'Quadrature' } }
-            }
-        }
-    });
-
-    // Noise Boundary Chart
-    // Example: improved styling for the Noise Tolerance Map
-    const noiseRaw = {{ noise_data|safe }};
-
-    // We'll build two datasets per symbol:
-    // 1) A dashed circle with semitransparent fill
-    // 2) A center point with a bigger radius
-    const noiseDatasets = [];
-
-    noiseRaw.forEach((obj, idx) => {
-    // Circle dataset
-    noiseDatasets.push({
-        label: `Symbol ${idx} Circle`,
-        data: obj.points.map(p => ({ x: p.x, y: p.y })),
-        showLine: true,
-        borderColor: 'purple',
-        borderDash: [5, 5], // dashed line
-        borderWidth: 2,
-        fill: true,
-        backgroundColor: 'rgba(128, 0, 128, 0.1)', // light purple fill
-        pointRadius: 0 // no visible points on the circle
-    });
-    
-    // Center point dataset
-    noiseDatasets.push({
-        label: `Symbol ${idx} Center`,
-        data: [{ x: obj.center.x, y: obj.center.y }],
-        pointBackgroundColor: 'purple',
-        pointRadius: 6, // bigger point for emphasis
-        showLine: false
-    });
-    });
-
-    const noiseCtx = document.getElementById('noiseChart').getContext('2d');
-    new Chart(noiseCtx, {
-    type: 'scatter',
-    data: {
-        datasets: noiseDatasets
-    },
-    options: {
-        maintainAspectRatio: false,
-        plugins: {
-        legend: {
-            display: true,
-            labels: {
-            // Optionally, use pointStyle icons instead of rectangles
-            usePointStyle: true
-            }
-        }
-        },
-        scales: {
-        x: {
-            min: -2,
-            max: 2,
-            title: { display: true, text: 'X' }
-        },
-        y: {
-            min: -2,
-            max: 2,
-            title: { display: true, text: 'Y' }
-        }
-        }
-    }
-    });
-
-
-    // Auto compute on changes
-    document.querySelectorAll('input[type="number"], input[type="text"], select').forEach(el => {
-        el.addEventListener('change', () => {
-            const autoCompute = document.querySelector('input[name="auto_compute"]');
-            if(autoCompute && autoCompute.checked) {
-                document.forms[0].submit();
-            }
-        });
-    });
+fillOrders(false);
+runDigital();
 </script>
-
-<!-- (Optional) Bootstrap JS (e.g., for dropdowns, modals) -->
-<script 
-  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
-></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
